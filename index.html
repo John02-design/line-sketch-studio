@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6fa">
+  <meta name="description" content="사진을 라인 스케치로 변환하고 지우개로 편집하는 브라우저 작업실">
+  <title>라인 스케치 스튜디오</title>
+  <style>
+    :root{color-scheme:light;--bg:#f6f6fa;--card:#fff;--ink:#201e2c;--muted:#666477;--subtle:#777488;--border:#e9e7ef;--accent:#5941d0;--accent-hover:#4932b7;--tint:#eeeafb;--radius:18px;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:1rem}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #8f7bec;outline-offset:3px}button svg{flex:none}.icon{width:19px;height:19px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.symbol-bank{position:absolute;width:0;height:0;overflow:hidden}.hidden,[hidden]{display:none!important}
+    .site-header{background:#fff;border-bottom:1px solid var(--border)}.header-inner,.shell{width:min(1456px,100% - 72px);margin:auto}.header-inner{min-height:69px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:11px;font-size:1rem;font-weight:800;letter-spacing:-.04em;white-space:nowrap}.brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#28223e;color:#d9ccff}.brand-mark .icon{width:22px;height:22px;stroke-width:1.6}.local-note{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.84rem}.local-note .icon{width:16px;height:16px;color:#6b5594}
+    .shell{padding:32px 0 22px}.page-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:0 0 25px}.page-head h1{font-size:clamp(2.1rem,4vw,3.1rem);letter-spacing:-.079em;line-height:1.14;margin:0 0 9px;font-weight:850}.page-head p{margin:0;color:var(--muted);font-size:1rem;line-height:1.5;word-break:keep-all;letter-spacing:-.02em}.head-actions{display:flex;flex:none;gap:9px}.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;min-height:42px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--ink);font-size:.875rem;font-weight:750;white-space:nowrap;letter-spacing:-.025em;transition:background .12s,border-color .12s,color .12s}.button:hover:not(:disabled){background:#f2effb;border-color:#d8cfee}.button.primary{background:var(--accent);border-color:var(--accent);color:#fff}.button.primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}.button:disabled{opacity:.43}.button.text{padding:6px 4px;min-height:32px;border-color:transparent;background:transparent;color:var(--accent)}.button.text:hover:not(:disabled){border-color:transparent;background:var(--tint)}.button.danger{color:#8b4256}.button.icon-only{width:38px;min-height:36px;padding:0}.button.icon-only .icon{width:17px;height:17px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:18px;align-items:start}.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 3px 12px #29214506;min-width:0}.editor{overflow:hidden}.canvas-head{min-height:58px;display:flex;align-items:center;justify-content:space-between;padding:9px 14px;gap:8px}.segments,.history-controls{display:flex;gap:4px;align-items:center}.segments{background:#f4f3f8;padding:4px;border-radius:10px}.seg{min-height:33px;padding:5px 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font-size:.875rem;font-weight:735;white-space:nowrap}.seg[aria-pressed=true]{background:#fff;color:var(--accent);border-color:#e9e4f4;box-shadow:0 1px 3px #2d235014}.seg:hover:not(:disabled){color:var(--accent)}.seg:disabled{opacity:.45}
+    .viewport{position:relative;display:grid;place-items:center;min-height:430px;height:clamp(430px,calc(100svh - 282px),760px);padding:24px;background-color:#eeedf3;background-image:radial-gradient(#d4d0de 1px,transparent 1px);background-size:17px 17px;overflow:auto;overscroll-behavior:contain;border-block:1px solid #e9e6f0}.paper{position:relative;flex:none;background:#fff;isolation:isolate;box-shadow:0 5px 22px #382a5d1d;width:100%;aspect-ratio:3/2;touch-action:pan-x pan-y;user-select:none}.paper.erasing{cursor:none;touch-action:none}.paper canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.paper[data-view=original] #inkCanvas{visibility:hidden}.paper[data-view=sketch] #originalCanvas{visibility:hidden}.paper[data-view=compare] #originalCanvas{clip-path:inset(0 calc(100% - var(--split)) 0 0)}.paper[data-view=compare] #inkCanvas{clip-path:inset(0 0 0 var(--split))}.split-line{position:absolute;top:0;bottom:0;left:var(--split);width:2px;transform:translateX(-50%);background:#7052e2;pointer-events:none}.split-line::after{content:"";position:absolute;width:9px;height:9px;top:50%;left:50%;background:#fff;border:2px solid #7052e2;border-radius:50%;transform:translate(-50%,-50%)}.compare-range{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);width:min(190px,75%);background:#fff;padding:4px 11px;border-radius:20px;border:1px solid var(--border);box-shadow:0 2px 9px #27203e19;z-index:2}.compare-range input{margin:0;display:block}.eraser-cursor{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border:1px solid #5b3dd5;box-shadow:0 0 0 1px #fff inset;border-radius:50%;background:#7052e21a;z-index:3}.viewport.dragging::after{content:"이미지를 여기에 놓으세요";position:absolute;inset:8px;display:grid;place-items:center;border:2px dashed #7b62e7;border-radius:14px;color:#452cae;background:#f2edffe8;font-size:1.125rem;font-weight:800;pointer-events:none;z-index:5}.empty{display:grid;justify-items:center;text-align:center;gap:11px;max-width:340px;color:var(--muted);padding:22px}.empty strong{font-size:1.25rem;color:var(--ink);letter-spacing:-.045em}.empty p{margin:0 0 3px;line-height:1.55}.empty-mark{display:grid;place-items:center;width:58px;height:58px;border-radius:17px;color:var(--accent);background:#fff}.empty-mark .icon{width:27px;height:27px}.busy{position:absolute;bottom:12px;right:12px;background:#2b2440;color:#fff;border-radius:8px;padding:8px 11px;font-size:.813rem;z-index:4}
+    .canvas-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 15px;min-height:54px;color:var(--muted);font-size:.84rem}.file-details{min-width:0;display:flex;align-items:center;gap:8px}.file-details .icon{flex:none;color:#7c7294;width:16px;height:16px}.file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#403a50}.resolution{white-space:nowrap;color:var(--subtle)}.fit{flex:none;font-variant-numeric:tabular-nums;color:var(--subtle)}
+    .inspector section{padding:15px 17px}.inspector section+section{border-top:1px solid var(--border)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}.section-head h2,.section-title{font-size:1rem;letter-spacing:-.03em;font-weight:820;margin:0;display:flex;align-items:center;gap:8px}.section-head .icon,.section-title .icon{color:#6e5e90;width:17px;height:17px}.section-head .text{font-size:.813rem;min-height:28px;padding:4px 5px}.fields{display:grid;gap:12px}.field{display:grid;gap:6px}.field-label{display:flex;align-items:center;justify-content:space-between;color:#444052;font-size:.875rem;font-weight:715}.field-value{min-width:34px;padding:3px 7px;background:#f3effb;color:#5e4494;border-radius:6px;text-align:center;font-variant-numeric:tabular-nums;font-size:.813rem;font-weight:780}.field-value.wide{min-width:53px}.range{display:block;appearance:none;width:100%;height:22px;margin:0;background:transparent;border-radius:8px;cursor:pointer;--progress:50%}.range::-webkit-slider-runnable-track{height:5px;border-radius:4px;background:linear-gradient(to right,#7259dc 0 var(--progress),#ece9f3 var(--progress) 100%)}.range::-moz-range-track{height:5px;border-radius:4px;background:linear-gradient(to right,#7259dc 0 var(--progress),#ece9f3 var(--progress) 100%)}.range::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-5.5px;border:2px solid #694ed2;border-radius:50%;background:#fff;box-shadow:0 1px 4px #48309a35}.range::-moz-range-thumb{width:13px;height:13px;border:2px solid #694ed2;border-radius:50%;background:#fff;box-shadow:0 1px 4px #48309a35}.range:disabled{opacity:.4;cursor:default}
+    .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}.tool{min-height:37px;padding:6px 8px;font-size:.875rem}.tool[aria-pressed=true]{color:var(--accent);background:var(--tint);border-color:#dad1f5}.tool .icon{width:17px;height:17px}.transparent-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;font-size:.875rem;font-weight:715;color:#444052;min-height:24px;cursor:pointer}.switch{position:relative;width:37px;height:22px;flex:none;appearance:none;border-radius:12px;background:#dcd8e7;margin:0;cursor:pointer;transition:background .12s}.switch::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #29214526;transition:transform .12s}.switch:checked{background:var(--accent)}.switch:checked::after{transform:translateX(15px)}.switch:disabled{opacity:.5;cursor:default}.file-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}.file-actions .button{min-height:34px;padding:6px 7px;font-size:.813rem}.file-actions .icon{width:15px;height:15px}.shortcut-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 18px;padding:11px 1px 0;color:var(--subtle);font-size:.813rem}.shortcuts{display:flex;gap:12px;flex-wrap:wrap}kbd{font:inherit;font-weight:750;color:#524765;padding:2px 5px;margin-right:3px;background:#eeebf5;border-radius:4px;white-space:nowrap}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.toast{position:fixed;z-index:10;bottom:18px;left:50%;translate:-50% 0;background:#28223e;color:#fff;border-radius:10px;padding:11px 16px;max-width:calc(100% - 24px);font-size:.9rem;line-height:1.5;box-shadow:0 8px 25px #1d16382b;text-align:center}
+    @media(max-width:900px){.header-inner,.shell{width:calc(100% - 34px)}.layout{grid-template-columns:minmax(0,1fr) 264px;gap:12px}.inspector section{padding:14px}.viewport{padding:17px}.page-head{align-items:center}.file-details .resolution{display:none}}
+    @media(max-width:700px){.header-inner{min-height:58px}.shell{padding-top:23px}.header-inner,.shell{width:calc(100% - 26px)}.local-note{font-size:.75rem}.brand{font-size:.89rem;gap:7px}.brand-mark{width:31px;height:31px}.brand-mark .icon{width:19px;height:19px}.page-head{display:grid;gap:15px;margin-bottom:14px}.page-head h1{margin-bottom:5px}.page-head p{font-size:.92rem}.layout{grid-template-columns:1fr}.canvas-head{padding:7px 8px;min-height:49px}.seg{padding:5px 8px;font-size:.81rem}.history-controls{gap:3px}.button.icon-only{width:31px;min-height:31px}.viewport{height:clamp(270px,52vw,430px);min-height:0;padding:12px}.canvas-foot{min-height:43px;padding:7px 10px;font-size:.78rem}.file-details .resolution{display:inline}.inspector{display:grid;grid-template-columns:1fr 1fr}.inspector section+section{border-top:0;border-left:1px solid var(--border)}.inspector section:last-child{grid-column:1/-1;border-left:0;border-top:1px solid var(--border)}.shortcut-row{font-size:.76rem}.shortcut-row>span{display:none}}
+    @media(max-width:370px){.inspector{grid-template-columns:1fr}.inspector section+section{border-top:1px solid var(--border);border-left:0}.local-note span{display:none}}
+  </style>
+</head>
+<body>
+  <svg class="symbol-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M3 19h18M4 16l4.5-6 3.6 4.2L17 6l3 4.5M4 12l3.4-4.5M13.8 7.4l2-3.4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M4 18.5V5.8A1.8 1.8 0 0 1 5.8 4h9L20 9.2v9.3a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5Z"/><path d="M14 4v6h6M12 12v5m-2.5-2.5h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 5-5 5 5 5M4 10h10a5 5 0 1 1 0 10h-2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 1 0 0 10h2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.4"/><path d="m3 16 4-3 3 2 5-5 6 6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 12h10m4 0h2M4 17h2m4 0h10"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M7.5 20 3 15.5a2 2 0 0 1 0-2.8l8.7-8.8a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L12.5 20zM7.5 9l8 8M12 20h9"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 24 24"><path d="m5 3 14 9-7 1.3-3.4 6.2L5 3Z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg></span>라인 스케치 스튜디오</div>
+      <div class="local-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>이미지는 이 기기에서만 처리됩니다</span></div>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="page-head">
+      <div><h1>라인 스케치</h1><p>이미지에서 윤곽선을 따고, 지우개로 필요한 부분만 남겨 보세요.</p></div>
+      <div class="head-actions">
+        <button class="button" id="openButton" type="button"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg>이미지 열기</button>
+        <button class="button primary" id="saveButton" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>PNG 저장</button>
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif" hidden>
+      </div>
+    </div>
+    <div class="layout">
+      <section class="editor card" aria-label="작업 캔버스">
+        <div class="canvas-head">
+          <div class="segments" role="group" aria-label="미리보기 방식">
+            <button class="seg" data-mode="sketch" aria-pressed="true" type="button">스케치</button>
+            <button class="seg" data-mode="original" aria-pressed="false" type="button">원본</button>
+            <button class="seg" data-mode="compare" aria-pressed="false" type="button">비교</button>
+          </div>
+          <div class="history-controls" role="group" aria-label="편집 기록">
+            <button class="button icon-only" id="undoButton" type="button" aria-label="실행 취소" title="실행 취소 (Ctrl 또는 ⌘ + Z)" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
+            <button class="button icon-only" id="redoButton" type="button" aria-label="다시 실행" title="다시 실행 (Ctrl 또는 ⌘ + Shift + Z)" disabled><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button>
+          </div>
+        </div>
+        <div class="viewport" id="viewport">
+          <div class="paper" id="paper" data-view="sketch" style="--split:50%" hidden>
+            <canvas id="originalCanvas" aria-label="원본 이미지"></canvas>
+            <canvas id="inkCanvas" aria-label="라인 스케치 이미지"></canvas>
+            <div class="split-line" id="splitLine" hidden></div>
+            <div class="compare-range" id="compareControls" hidden><input id="compareRange" class="range" type="range" min="0" max="100" value="50" aria-label="원본과 스케치의 비교 위치"></div>
+            <div class="eraser-cursor" id="cursor" hidden></div>
+          </div>
+          <div class="empty" id="empty" hidden>
+            <span class="empty-mark"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg></span>
+            <strong>이미지를 여기에 놓으세요</strong>
+            <p>파일을 열거나 클립보드의 이미지를 붙여 넣을 수 있습니다.</p>
+            <button class="button" id="emptyOpen" type="button">이미지 열기</button>
+          </div>
+          <div class="busy" id="busy" role="status" hidden>스케치 만드는 중…</div>
+        </div>
+        <div class="canvas-foot">
+          <div class="file-details"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span id="fileName" class="file-name"></span><span id="resolution" class="resolution"></span></div>
+          <span id="fit" class="fit"></span>
+        </div>
+      </section>
+      <aside class="inspector card" aria-label="스케치 설정">
+        <section>
+          <div class="section-head"><h2><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>선 조정</h2><button class="button text" id="resetSettings" type="button">기본값</button></div>
+          <div class="fields">
+            <div class="field"><label for="detail" class="field-label">검출 감도<output class="field-value" id="detailValue" for="detail">62</output></label><input class="range" id="detail" data-setting="detail" type="range" min="0" max="100" value="62"></div>
+            <div class="field"><label for="smoothing" class="field-label">잔선 정리<output class="field-value" id="smoothingValue" for="smoothing">25</output></label><input class="range" id="smoothing" data-setting="smoothing" type="range" min="0" max="100" value="25"></div>
+            <div class="field"><label for="weight" class="field-label">선 굵기<output class="field-value wide" id="weightValue" for="weight">2 px</output></label><input class="range" id="weight" data-setting="weight" type="range" min="1" max="6" value="2"></div>
+          </div>
+        </section>
+        <section>
+          <div class="section-head"><h2><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>편집 도구</h2><button class="button text" id="restoreButton" type="button" disabled>지운 선 복원</button></div>
+          <div class="tool-grid" role="group" aria-label="캔버스 도구">
+            <button class="button tool" id="viewTool" aria-pressed="true" type="button"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg>보기</button>
+            <button class="button tool" id="eraseTool" aria-pressed="false" type="button"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>지우개</button>
+          </div>
+          <div class="field"><label for="eraserSize" class="field-label">지우개 크기<output class="field-value wide" id="eraserSizeValue" for="eraserSize">40 px</output></label><input class="range" id="eraserSize" type="range" min="5" max="180" value="40"></div>
+        </section>
+        <section>
+          <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>이미지 파일</h2>
+          <label class="transparent-label" for="transparent">투명 배경으로 PNG 저장<input class="switch" id="transparent" type="checkbox" role="switch"></label>
+          <div class="file-actions">
+            <button class="button" id="exampleButton" type="button">예제 열기</button>
+            <button class="button danger" id="clearButton" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>이미지 비우기</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <div class="shortcut-row"><div class="shortcuts"><span><kbd>E</kbd> 지우개</span><span><kbd>V</kbd> 보기</span><span><kbd>Ctrl / ⌘ + Z</kbd> 실행 취소</span></div><span>JPG · PNG · WebP · GIF · BMP · AVIF</span></div>
+  </main>
+  <div id="toast" role="status" class="toast" hidden></div>
+  <script>
+    'use strict';
+
+    // This function also runs in a worker, with the same implementation offline.
+    function traceEdges(rgba, width, height, settings) {
+      const count = width * height;
+      const light = new Float32Array(count);
+      for (let i = 0, p = 0; i < count; i++, p += 4) {
+        const alpha = rgba[p + 3] / 255;
+        const luma = rgba[p] * .2126 + rgba[p + 1] * .7152 + rgba[p + 2] * .0722;
+        light[i] = 255 + (luma - 255) * alpha;
+      }
+      const radius = Math.round(settings.smoothing / 27);
+      if (radius) {
+        const horizontal = new Float32Array(count);
+        const span = 2 * radius + 1;
+        for (let y = 0; y < height; y++) {
+          const row = y * width;
+          let sum = light[row] * radius;
+          for (let dx = 0; dx <= radius; dx++) sum += light[row + Math.min(dx, width - 1)];
+          for (let x = 0; x < width; x++) {
+            horizontal[row + x] = sum / span;
+            sum += light[row + Math.min(x + radius + 1, width - 1)] - light[row + Math.max(x - radius, 0)];
+          }
+        }
+        for (let x = 0; x < width; x++) {
+          let sum = horizontal[x] * radius;
+          for (let dy = 0; dy <= radius; dy++) sum += horizontal[Math.min(dy, height - 1) * width + x];
+          for (let y = 0; y < height; y++) {
+            light[y * width + x] = sum / span;
+            sum += horizontal[Math.min(y + radius + 1, height - 1) * width + x] - horizontal[Math.max(y - radius, 0) * width + x];
+          }
+        }
+      }
+
+      const magnitude = new Float32Array(count);
+      const direction = new Uint8Array(count);
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const i = y * width + x;
+          const top = i - width, bottom = i + width;
+          const dx = light[top + 1] + 2 * light[i + 1] + light[bottom + 1] - light[top - 1] - 2 * light[i - 1] - light[bottom - 1];
+          const dy = light[bottom - 1] + 2 * light[bottom] + light[bottom + 1] - light[top - 1] - 2 * light[top] - light[top + 1];
+          const ax = Math.abs(dx), ay = Math.abs(dy);
+          magnitude[i] = Math.sqrt(dx * dx + dy * dy) / 4;
+          if (ay <= ax * .414) direction[i] = 0;
+          else if (ax <= ay * .414) direction[i] = 1;
+          else direction[i] = dx * dy > 0 ? 2 : 3;
+        }
+      }
+
+      const high = 7 + (100 - settings.detail) * .48 + settings.smoothing * .07;
+      const low = high * .46;
+      const neighbors = [1, width, width + 1, width - 1];
+      const classified = new Uint8Array(count);
+      const queue = new Uint32Array(count);
+      let queued = 0;
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const i = y * width + x;
+          const value = magnitude[i];
+          if (value < low) continue;
+          const offset = neighbors[direction[i]];
+          if (value <= magnitude[i - offset] || value < magnitude[i + offset]) continue;
+          if (value >= high) {
+            classified[i] = 2;
+            queue[queued++] = i;
+          } else {
+            classified[i] = 1;
+          }
+        }
+      }
+      const around = [-width - 1, -width, -width + 1, -1, 1, width - 1, width, width + 1];
+      for (let head = 0; head < queued; head++) {
+        const i = queue[head];
+        for (const offset of around) {
+          const next = i + offset;
+          if (classified[next] !== 1) continue;
+          classified[next] = 2;
+          queue[queued++] = next;
+        }
+      }
+
+      const spread = Math.floor(settings.weight / 2);
+      const alpha = new Uint8ClampedArray(count);
+      for (let n = 0; n < queued; n++) {
+        const i = queue[n];
+        const x = i % width, y = Math.floor(i / width);
+        const intensity = Math.min(255, 102 + magnitude[i] / high * 112);
+        alpha[i] = Math.max(alpha[i], intensity);
+        for (let dy = -spread; dy <= spread; dy++) {
+          if (y + dy < 0 || y + dy >= height) continue;
+          for (let dx = -spread; dx <= spread; dx++) {
+            if (x + dx < 0 || x + dx >= width || (!dx && !dy)) continue;
+            const coverage = Math.min(1, Math.max(0, settings.weight / 2 + .48 - Math.hypot(dx, dy)));
+            const p = i + dy * width + dx;
+            alpha[p] = Math.max(alpha[p], intensity * coverage);
+          }
+        }
+      }
+      rgba.fill(0);
+      for (let i = 0; i < count; i++) rgba[i * 4 + 3] = alpha[i];
+      return rgba;
+    }
+
+    function makeExample() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1320;
+      canvas.height = 840;
+      const ctx = canvas.getContext('2d');
+      function gradient(x1, y1, x2, y2, stops) {
+        const fill = ctx.createLinearGradient(x1, y1, x2, y2);
+        stops.forEach(([point, color]) => fill.addColorStop(point, color));
+        return fill;
+      }
+      function path(data, fill, edge, width = 3) {
+        const shape = new Path2D(data);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(shape); }
+        if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = width; ctx.stroke(shape); }
+      }
+      function ellipse(x, y, rx, ry, fill, edge, width = 3) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = width; ctx.stroke(); }
+      }
+      function rounded(x, y, width, height, radius, fill, edge, strokeWidth = 3) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, radius);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = strokeWidth; ctx.stroke(); }
+      }
+      const metal = gradient(0, 244, 0, 635, [[0, '#e7ddd3'], [.27, '#b7a69d'], [.31, '#f9eee3'], [1, '#b5a69c']]);
+      const top = gradient(310, 200, 1000, 330, [[0, '#faf0e6'], [.55, '#d9ccc6'], [1, '#a9a3aa']]);
+      const leather = gradient(210, 330, 975, 620, [[0, '#5f4a48'], [.56, '#3a343d'], [1, '#2b2936']]);
+      const rim = gradient(579, 325, 825, 626, [[0, '#ded2c3'], [.19, '#978e92'], [.33, '#4a454e'], [.62, '#aaa0a0'], [1, '#413843']]);
+      const edge = '#332b35';
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.fillStyle = gradient(0, 0, 1250, 820, [[0, '#f4e7dc'], [.52, '#e9d8ca'], [1, '#cbb9bf']]);
+      ctx.fillRect(0, 0, 1320, 840);
+      const light = ctx.createRadialGradient(210, 180, 50, 210, 180, 900);
+      light.addColorStop(0, '#fff9eeb0'); light.addColorStop(1, '#fff9ee00');
+      ctx.fillStyle = light; ctx.fillRect(0, 0, 1320, 840);
+      ctx.save();
+      ctx.filter = 'blur(22px)';
+      ellipse(671, 639, 482, 70, '#7a586b42');
+      ellipse(671, 630, 392, 33, '#41334753');
+      ctx.restore();
+
+      path('M219 285 350 206 972 213 1018 237 1016 556 Q1016 577 993 591 L904 638 220 613Z', '#8b7c82', edge, 5);
+      path('M222 287 350 206 969 213 Q998 213 1018 237 L903 299Z', top, edge, 4);
+      path('M902 299 1018 237 1016 556 Q1016 578 993 591 L904 638Z', '#a69aa0', edge, 4);
+      path('M904 385 1018 325 1017 532 904 594Z', '#443845', edge, 4);
+      path('M930 389 995 353 994 512 930 547Z', '#514350', '#302934', 3);
+      path('M919 603 1001 559', null, '#e0c6bc', 4);
+      rounded(219, 288, 698, 345, 25, metal, edge, 5);
+      path('M220 371 H916 V593 H220Z', leather, edge, 4);
+      path('M235 386 H900 M235 582 H900', null, '#746368', 3);
+      path('M239 607 H896 M243 307 H895', null, '#f6e9df', 3);
+      rounded(260, 319, 95, 35, 6, '#4e4650', edge, 3);
+      rounded(271, 327, 73, 19, 4, gradient(270, 324, 345, 350, [[0, '#9da4a3'], [1, '#524f60']]));
+      rounded(379, 318, 122, 37, 6, '#302b37', edge, 3);
+      rounded(391, 324, 99, 23, 3, gradient(392, 325, 490, 349, [[0, '#adb7b0'], [.7, '#5b626c'], [1, '#3e3850']]));
+      path('M400 330 H468', null, '#cbc9bb', 2);
+      rounded(794, 318, 94, 36, 6, '#493e49', edge, 3);
+      rounded(804, 326, 73, 20, 3, '#a29891');
+      path('M813 332 H870 M813 340 H870', null, '#ded3c6', 2);
+      path('M261 409 V549 M277 410 V551 M294 412 V553', null, '#83716d', 2);
+      rounded(309, 439, 99, 62, 5, '#645354', '#291f2d', 3);
+      rounded(319, 447, 78, 46, 3, '#4e404b', '#9e8580', 2);
+      path('M332 461 H384 M332 471 H384 M332 481 H366', null, '#b4a29b', 2);
+      ellipse(850, 422, 21, 21, '#bdb0a9', edge, 4);
+      ellipse(850, 422, 11, 11, '#5f5059', edge, 2);
+
+      path('M315 233 357 213 431 213 409 233Z', '#afa0a0', edge, 3);
+      ellipse(375, 228, 45, 13, '#bcaea9', edge, 3);
+      path('M330 218 V237 Q375 258 420 237 V218', '#71636c', edge, 3);
+      ellipse(375, 217, 45, 13, '#e6d7cd', edge, 3);
+      ellipse(375, 217, 28, 7, '#c3b1a8', '#7b6870', 2);
+      path('M350 226 v13 m12-12v15 m14-14v15 m14-15v14 m13-16v13', null, '#b3a2a1', 2);
+      path('M674 245 699 229 763 229 737 245Z', '#413846', edge, 3);
+      path('M684 241 703 232 H751 L734 241Z', '#ae9da2', '#ddcdc6', 2);
+      path('M832 225 V241 Q873 260 916 241 V225', '#675967', edge, 3);
+      ellipse(874, 224, 42, 12, '#e1cec4', edge, 3);
+      ellipse(874, 223, 27, 7, '#b8a3a1', '#72616b', 3);
+      path('M850 233 v13 m12-12v14 m13-13v14 m13-14v13 m11-15v12', null, '#af9d9f', 2);
+
+      ellipse(649, 478, 160, 149, '#231d2b', edge, 5);
+      ellipse(654, 477, 147, 138, '#a59898', '#ddd0c2', 5);
+      ellipse(653, 480, 140, 130, '#4b404d', edge, 4);
+      path('M724 348 C776 348 813 400 813 480 S771 609 724 609 L664 612 A139 131 0 0 0 664 350Z', '#6f626d', edge, 4);
+      for (let angle = -1.29; angle <= 1.29; angle += .13) {
+        const x = 674 + Math.cos(angle) * 138, y = 480 + Math.sin(angle) * 126;
+        path(`M${x} ${y} l-24 3`, null, '#382e3c', 3);
+      }
+      ellipse(660, 483, 137, 130, rim, '#332837', 4);
+      ellipse(660, 483, 120, 114, '#302633', '#ded0c4', 3);
+      ellipse(660, 483, 105, 100, '#8a787f', '#181522', 4);
+      ellipse(660, 483, 92, 88, '#2a2636', '#463748', 4);
+      const glass = ctx.createRadialGradient(632, 443, 3, 654, 478, 98);
+      glass.addColorStop(0, '#899c97'); glass.addColorStop(.4, '#566d70'); glass.addColorStop(.73, '#363e57'); glass.addColorStop(1, '#181622');
+      ellipse(660, 483, 80, 77, glass, '#211b2b', 3);
+      ellipse(660, 483, 55, 51, null, '#797580', 2);
+      ellipse(660, 483, 31, 29, '#373c55', '#999397', 2);
+      ellipse(632, 452, 20, 13, '#c8d8bf9b');
+      ellipse(677, 501, 11, 9, '#c0b2c997');
+      path('M611 525 Q637 555 681 547 M612 438 Q636 415 674 418', null, '#9c95a5', 2);
+      for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 12) {
+        const x = Math.cos(angle), y = Math.sin(angle);
+        path(`M${660 + 108 * x} ${483 + 103 * y} L${660 + 113 * x} ${483 + 108 * y}`, null, '#eee0d5', 2);
+      }
+
+      ellipse(1045, 649, 84, 22, '#51405338');
+      path('M989 551 V629 Q990 651 1045 651 Q1100 651 1101 629 V551Z', gradient(988, 0, 1101, 0, [[0, '#40394b'], [.35, '#887d85'], [.63, '#b6a095'], [1, '#5c4f58']]), edge, 4);
+      path('M990 570 Q1044 597 1100 570 V611 Q1046 637 990 611Z', '#b89e70', '#574851', 3);
+      path('M1003 587 Q1043 602 1085 587 M1003 602 Q1043 616 1085 602', null, '#f4deaf', 3);
+      ellipse(1045, 550, 56, 20, '#c8bcb6', edge, 4);
+      ellipse(1045, 550, 37, 13, '#756873', '#e5d8cb', 3);
+      ellipse(1045, 550, 16, 8, '#443849', edge, 3);
+      return canvas;
+    }
+
+    const find = id => document.getElementById(id);
+    const viewport = find('viewport');
+    const paper = find('paper');
+    const original = find('originalCanvas');
+    const ink = find('inkCanvas');
+    const originalContext = original.getContext('2d');
+    const inkContext = ink.getContext('2d');
+    const base = document.createElement('canvas');
+    const baseContext = base.getContext('2d');
+    const fileInput = find('fileInput');
+    const settingInputs = [...document.querySelectorAll('[data-setting]')];
+    const modeButtons = [...document.querySelectorAll('[data-mode]')];
+    const defaults = Object.freeze({ detail: 62, smoothing: 25, weight: 2 });
+    const exampleSource = makeExample();
+    const example = { source: exampleSource, name: '빈티지 카메라 · 예제', width: exampleSource.width, height: exampleSource.height, sample: true };
+
+    let model = null;
+    const past = [], future = [];
+    let sliderStart = null;
+    let tool = 'view';
+    let mode = 'sketch';
+    let stroke = null;
+    let paintFrame = 0;
+    let toastTimer = 0;
+    let importRevision = 0;
+    let importing = false;
+    let exporting = false;
+    let target = null;
+    let completed = null;
+    let failedJob = null;
+    let work = null;
+    let renderTimer = 0;
+    let worker = null;
+
+    function newModel(project) {
+      return { project, settings: defaults, strokes: [] };
+    }
+
+    function selectImage() {
+      fileInput.value = '';
+      fileInput.click();
+    }
+
+    function showToast(message) {
+      const toast = find('toast');
+      toast.textContent = message;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3400);
+    }
+
+    function sameSettings(a, b) {
+      return a.detail === b.detail && a.smoothing === b.smoothing && a.weight === b.weight;
+    }
+
+    function rendering() {
+      return !!(target && target !== completed && target !== failedJob);
+    }
+
+    function updateStatus() {
+      const busy = find('busy');
+      busy.hidden = !importing && !rendering();
+      busy.textContent = importing ? '이미지 여는 중…' : '스케치 만드는 중…';
+      find('saveButton').disabled = !model || importing || target !== completed || !completed || exporting;
+    }
+
+    function sliderDisplay(input, suffix = '') {
+      const progress = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100;
+      input.style.setProperty('--progress', `${progress}%`);
+      const output = find(`${input.id}Value`);
+      if (output) output.value = `${input.value}${suffix}`;
+    }
+
+    function syncControls() {
+      const project = model?.project;
+      paper.hidden = !project;
+      find('empty').hidden = !!project;
+      find('fileName').textContent = project?.name ?? '열린 이미지 없음';
+      find('fileName').title = project?.name ?? '';
+      find('resolution').textContent = project ? `${project.width.toLocaleString()} × ${project.height.toLocaleString()} px` : '';
+      find('clearButton').disabled = !project && !importing;
+      find('undoButton').disabled = !past.length && !sliderStart;
+      find('redoButton').disabled = !future.length || !!sliderStart;
+      find('resetSettings').disabled = !model || sameSettings(model.settings, defaults);
+      find('restoreButton').disabled = !model?.strokes.length;
+      find('eraseTool').disabled = !project;
+      find('viewTool').disabled = !project;
+      find('eraserSize').disabled = !project;
+      find('transparent').disabled = !project;
+      for (const input of settingInputs) {
+        input.value = (model?.settings ?? defaults)[input.dataset.setting];
+        input.disabled = !project;
+        sliderDisplay(input, input.id === 'weight' ? ' px' : '');
+      }
+      updateView();
+      updateStatus();
+    }
+
+    function fitPaper() {
+      if (!model) {
+        find('fit').textContent = '';
+        return;
+      }
+      const { width, height } = model.project;
+      const style = getComputedStyle(viewport);
+      const availableWidth = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const availableHeight = viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const scale = Math.min(availableWidth / width, availableHeight / height, 3);
+      paper.style.width = `${Math.max(1, width * scale)}px`;
+      paper.style.height = `${Math.max(1, height * scale)}px`;
+      find('fit').textContent = `${Math.max(1, Math.round(scale * 100))}%`;
+    }
+
+    function updateView() {
+      paper.dataset.view = mode;
+      paper.classList.toggle('erasing', !!model && tool === 'erase' && mode === 'sketch');
+      find('compareControls').hidden = mode !== 'compare';
+      find('splitLine').hidden = mode !== 'compare';
+      find('viewTool').setAttribute('aria-pressed', String(tool === 'view'));
+      find('eraseTool').setAttribute('aria-pressed', String(tool === 'erase'));
+      for (const button of modeButtons) {
+        button.disabled = !model;
+        button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+      }
+      if (tool !== 'erase') find('cursor').hidden = true;
+    }
+
+    function setMode(next) {
+      if (!model) return;
+      mode = next;
+      if (mode !== 'sketch') tool = 'view';
+      updateView();
+    }
+
+    function setTool(next) {
+      if (!model) return;
+      tool = next;
+      if (tool === 'erase') mode = 'sketch';
+      updateView();
+    }
+
+    function replaceCanvas(project) {
+      completed = null;
+      mode = 'sketch';
+      if (!project) {
+        original.width = ink.width = base.width = 1;
+        original.height = ink.height = base.height = 1;
+        tool = 'view';
+        return;
+      }
+      original.width = ink.width = base.width = project.width;
+      original.height = ink.height = base.height = project.height;
+      originalContext.drawImage(project.source, 0, 0);
+    }
+
+    function applyModel(next) {
+      const changedProject = model?.project !== next?.project;
+      model = next;
+      if (changedProject) {
+        stroke = null;
+        find('cursor').hidden = true;
+        replaceCanvas(model?.project);
+      }
+      requestRender();
+      syncControls();
+      if (changedProject) fitPaper();
+      queuePaint();
+    }
+
+    function record(previous, next = model) {
+      past.push(previous);
+      if (past.length > 35) past.shift();
+      // Keep multiple images undoable without retaining an unbounded set of originals.
+      const retained = new Set(next ? [next.project] : []);
+      for (let i = past.length - 1; i >= 0; i--) {
+        if (past[i]) retained.add(past[i].project);
+        if (retained.size <= 5) continue;
+        past.splice(0, i + 1);
+        break;
+      }
+      future.length = 0;
+    }
+
+    function finishSlider() {
+      if (!sliderStart) return;
+      const previous = sliderStart;
+      sliderStart = null;
+      if (!sameSettings(previous.settings, model.settings)) record(previous);
+      syncControls();
+    }
+
+    function commit(next) {
+      finishSlider();
+      record(model, next);
+      applyModel(next);
+    }
+
+    function cancelImport() {
+      importRevision++;
+      importing = false;
+    }
+
+    function undo() {
+      finishSlider();
+      if (!past.length) return;
+      cancelImport();
+      future.push(model);
+      applyModel(past.pop());
+    }
+
+    function redo() {
+      finishSlider();
+      if (!future.length) return;
+      cancelImport();
+      past.push(model);
+      applyModel(future.pop());
+    }
+
+    function requestRender() {
+      if (!model) {
+        target = null;
+        clearTimeout(renderTimer);
+        return;
+      }
+      if (target?.project === model.project && sameSettings(target.settings, model.settings)) return;
+      if (completed?.project === model.project && sameSettings(completed.settings, model.settings)) {
+        target = completed;
+      } else {
+        target = { project: model.project, settings: model.settings };
+      }
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(beginRender, completed ? 65 : 0);
+    }
+
+    function drawResult(job, pixels) {
+      if (target !== job) return;
+      const { width, height } = job.project;
+      baseContext.putImageData(new ImageData(pixels, width, height), 0, 0);
+      completed = job;
+      paint();
+    }
+
+    function failRender(job) {
+      if (target !== job) return;
+      // Preserve the previous sketch when a new setting cannot be converted.
+      failedJob = job;
+      showToast('스케치를 만드는 중 문제가 생겼습니다. 이미지를 다시 열어 주세요.');
+    }
+
+    function finishRender(job, pixels) {
+      work = null;
+      if (pixels) drawResult(job, pixels);
+      else failRender(job);
+      updateStatus();
+      if (rendering()) beginRender();
+    }
+
+    function startWorker() {
+      const handler = `onmessage = ({data}) => {
+        try {
+          const result = traceEdges(data.pixels, data.width, data.height, data.settings);
+          postMessage(result, [result.buffer]);
+        } catch { postMessage(null); }
+      };`;
+      const workerUrl = URL.createObjectURL(new Blob([traceEdges.toString(), '\n', handler], { type: 'text/javascript' }));
+      try {
+        worker = new Worker(workerUrl);
+        worker.onmessage = event => finishRender(work, event.data);
+        worker.onerror = event => {
+          event.preventDefault();
+          worker.terminate();
+          worker = null;
+          const job = work;
+          if (job) renderOnMain(job);
+        };
+      } catch {
+        worker = null;
+      } finally {
+        URL.revokeObjectURL(workerUrl);
+      }
+    }
+
+    function capture(project) {
+      return project.source.getContext('2d').getImageData(0, 0, project.width, project.height).data;
+    }
+
+    function renderOnMain(job) {
+      setTimeout(() => {
+        if (target !== job) { finishRender(job, null); return; }
+        try {
+          const pixels = capture(job.project);
+          finishRender(job, traceEdges(pixels, job.project.width, job.project.height, job.settings));
+        } catch {
+          finishRender(job, null);
+        }
+      }, 0);
+    }
+
+    function beginRender() {
+      if (!rendering() || work) return;
+      const job = target;
+      work = job;
+      if (!worker) { renderOnMain(job); return; }
+      try {
+        const { width, height } = job.project;
+        const pixels = capture(job.project);
+        worker.postMessage({ pixels, width, height, settings: job.settings }, [pixels.buffer]);
+      } catch {
+        renderOnMain(job);
+      }
+    }
+
+    function renderStroke(ctx, item) {
+      const [start] = item.points;
+      ctx.lineWidth = item.size;
+      ctx.beginPath();
+      if (item.points.length === 1) {
+        ctx.arc(start.x, start.y, item.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      ctx.moveTo(start.x, start.y);
+      for (let i = 1; i < item.points.length; i++) ctx.lineTo(item.points[i].x, item.points[i].y);
+      ctx.stroke();
+    }
+
+    function paint() {
+      if (!model || completed?.project !== model.project) return;
+      inkContext.clearRect(0, 0, ink.width, ink.height);
+      inkContext.drawImage(base, 0, 0);
+      if (!model.strokes.length && !stroke) return;
+      inkContext.save();
+      inkContext.globalCompositeOperation = 'destination-out';
+      inkContext.lineCap = 'round';
+      inkContext.lineJoin = 'round';
+      for (const item of model.strokes) renderStroke(inkContext, item);
+      if (stroke) renderStroke(inkContext, stroke);
+      inkContext.restore();
+    }
+
+    function queuePaint() {
+      if (paintFrame) return;
+      paintFrame = requestAnimationFrame(() => {
+        paintFrame = 0;
+        paint();
+      });
+    }
+
+    async function importImage(file) {
+      if (!file) return;
+      const revision = ++importRevision;
+      if (!/^image\/(png|jpeg|webp|gif|bmp|avif|x-ms-bmp)$/i.test(file.type) && !/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name)) {
+        importing = false;
+        syncControls();
+        showToast('JPG, PNG, WebP, GIF, BMP, AVIF 파일을 열 수 있습니다.');
+        return;
+      }
+      importing = true;
+      syncControls();
+      const url = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        if (revision !== importRevision) return;
+        const width = image.naturalWidth, height = image.naturalHeight;
+        if (!width || !height) throw new Error('Missing image dimensions');
+        const scale = Math.min(1, 2800 / Math.max(width, height), Math.sqrt(3200000 / (width * height)));
+        const source = document.createElement('canvas');
+        source.width = Math.max(1, Math.round(width * scale));
+        source.height = Math.max(1, Math.round(height * scale));
+        const ctx = source.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(image, 0, 0, source.width, source.height);
+        importing = false;
+        commit(newModel({ source, name: file.name || '붙여넣은 이미지', width: source.width, height: source.height }));
+        if (scale < 1) showToast(`큰 이미지를 ${source.width} × ${source.height} px로 줄여 열었습니다.`);
+      } catch {
+        if (revision !== importRevision) return;
+        importing = false;
+        syncControls();
+        showToast('이 이미지를 열 수 없습니다. 다른 이미지 파일을 선택해 주세요.');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function savePng() {
+      if (!model || importing || target !== completed || exporting || completed?.project !== model.project) return;
+      exporting = true;
+      updateStatus();
+      const project = model.project;
+      const canvas = document.createElement('canvas');
+      canvas.width = project.width;
+      canvas.height = project.height;
+      try {
+        paint();
+        const ctx = canvas.getContext('2d');
+        if (!find('transparent').checked) {
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.drawImage(ink, 0, 0);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('PNG encoding failed');
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = `${project.sample ? 'vintage-camera' : project.name.replace(/\.[^.]+$/, '')}-sketch.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast('PNG 저장을 시작했습니다.');
+      } catch {
+        showToast('PNG를 저장할 수 없습니다. 다시 시도해 주세요.');
+      } finally {
+        exporting = false;
+        updateStatus();
+      }
+    }
+
+    function pointerPoint(event, bounds) {
+      return { x: (event.clientX - bounds.left) / bounds.width * ink.width, y: (event.clientY - bounds.top) / bounds.height * ink.height };
+    }
+
+    function showCursor(event, bounds) {
+      const cursor = find('cursor');
+      if (event.pointerType === 'touch' || tool !== 'erase' || mode !== 'sketch') {
+        cursor.hidden = true;
+        return;
+      }
+      const size = Number(find('eraserSize').value) / ink.width * bounds.width;
+      cursor.style.width = cursor.style.height = `${size}px`;
+      cursor.style.left = `${event.clientX - bounds.left}px`;
+      cursor.style.top = `${event.clientY - bounds.top}px`;
+      cursor.hidden = false;
+    }
+
+    function finishStroke(event, keep) {
+      if (!stroke || stroke.pointerId !== event.pointerId) return;
+      const { points, size } = stroke;
+      stroke = null;
+      if (paper.hasPointerCapture(event.pointerId)) paper.releasePointerCapture(event.pointerId);
+      if (keep && model) commit({ ...model, strokes: [...model.strokes, { points, size }] });
+      else queuePaint();
+    }
+
+    paper.addEventListener('pointerdown', event => {
+      if (!model || tool !== 'erase' || mode !== 'sketch' || event.button !== 0 || stroke) return;
+      const bounds = paper.getBoundingClientRect();
+      stroke = { pointerId: event.pointerId, size: Number(find('eraserSize').value), points: [pointerPoint(event, bounds)] };
+      paper.setPointerCapture(event.pointerId);
+      showCursor(event, bounds);
+      queuePaint();
+    });
+    paper.addEventListener('pointermove', event => {
+      if (tool !== 'erase' || mode !== 'sketch') return;
+      const bounds = paper.getBoundingClientRect();
+      showCursor(event, bounds);
+      if (!stroke || stroke.pointerId !== event.pointerId) return;
+      const point = pointerPoint(event, bounds);
+      const last = stroke.points[stroke.points.length - 1];
+      if (Math.hypot(point.x - last.x, point.y - last.y) < .5) return;
+      stroke.points.push(point);
+      queuePaint();
+    });
+    paper.addEventListener('pointerup', event => {
+      if (stroke?.pointerId === event.pointerId) {
+        const point = pointerPoint(event, paper.getBoundingClientRect());
+        const last = stroke.points[stroke.points.length - 1];
+        if (Math.hypot(point.x - last.x, point.y - last.y) >= .5) stroke.points.push(point);
+      }
+      finishStroke(event, true);
+    });
+    paper.addEventListener('pointercancel', event => finishStroke(event, false));
+    paper.addEventListener('lostpointercapture', event => finishStroke(event, false));
+    paper.addEventListener('pointerleave', () => { find('cursor').hidden = true; });
+
+    for (const input of settingInputs) {
+      input.addEventListener('input', () => {
+        if (!model) return;
+        sliderStart ??= model;
+        const settings = { ...model.settings, [input.dataset.setting]: Number(input.value) };
+        applyModel({ ...model, settings });
+      });
+      input.addEventListener('change', finishSlider);
+      input.addEventListener('blur', finishSlider);
+    }
+    for (const button of modeButtons) button.addEventListener('click', () => setMode(button.dataset.mode));
+    find('eraserSize').addEventListener('input', event => sliderDisplay(event.target, ' px'));
+    find('compareRange').addEventListener('input', event => {
+      sliderDisplay(event.target);
+      paper.style.setProperty('--split', `${event.target.value}%`);
+    });
+    find('openButton').addEventListener('click', selectImage);
+    find('emptyOpen').addEventListener('click', selectImage);
+    fileInput.addEventListener('change', event => importImage(event.target.files[0]));
+    find('saveButton').addEventListener('click', savePng);
+    find('undoButton').addEventListener('click', undo);
+    find('redoButton').addEventListener('click', redo);
+    find('viewTool').addEventListener('click', () => setTool('view'));
+    find('eraseTool').addEventListener('click', () => setTool('erase'));
+    find('resetSettings').addEventListener('click', () => {
+      if (model) commit({ ...model, settings: defaults });
+    });
+    find('restoreButton').addEventListener('click', () => {
+      if (model?.strokes.length) commit({ ...model, strokes: [] });
+    });
+    find('clearButton').addEventListener('click', () => {
+      cancelImport();
+      if (model) {
+        commit(null);
+        showToast('이미지를 비웠습니다. 실행 취소로 되돌릴 수 있습니다.');
+      } else syncControls();
+    });
+    find('exampleButton').addEventListener('click', () => {
+      cancelImport();
+      if (model?.project !== example || model.strokes.length || !sameSettings(model.settings, defaults)) commit(newModel(example));
+      else syncControls();
+    });
+
+    function containsFiles(event) { return event.dataTransfer.types.includes('Files'); }
+    document.addEventListener('dragover', event => {
+      if (containsFiles(event)) event.preventDefault();
+    });
+    document.addEventListener('drop', event => {
+      if (containsFiles(event)) event.preventDefault();
+    });
+    viewport.addEventListener('dragover', event => {
+      if (!containsFiles(event)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+      viewport.classList.add('dragging');
+    });
+    viewport.addEventListener('dragleave', event => {
+      if (!viewport.contains(event.relatedTarget)) viewport.classList.remove('dragging');
+    });
+    viewport.addEventListener('drop', event => {
+      if (!containsFiles(event)) return;
+      event.preventDefault();
+      viewport.classList.remove('dragging');
+      importImage(event.dataTransfer.files[0]);
+    });
+    document.addEventListener('paste', event => {
+      const image = [...event.clipboardData.files].find(file => file.type.startsWith('image/'));
+      if (image) {
+        event.preventDefault();
+        importImage(image);
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        if (stroke) finishStroke(stroke, false);
+        if (importing) { cancelImport(); syncControls(); }
+        setTool('view');
+        return;
+      }
+      if (event.target.matches('textarea,[contenteditable]') || event.isComposing) return;
+      const key = event.key.toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+        if (key === 'z' || key === 'y') {
+          event.preventDefault();
+          if (key === 'y' || event.shiftKey) redo();
+          else undo();
+        }
+      } else if (!event.altKey) {
+        if (key === 'e') setTool('erase');
+        if (key === 'v') setTool('view');
+      }
+    });
+
+    sliderDisplay(find('eraserSize'), ' px');
+    sliderDisplay(find('compareRange'));
+    startWorker();
+    applyModel(newModel(example));
+    new ResizeObserver(fitPaper).observe(viewport);
+  </script>
+</body>
+</html>
